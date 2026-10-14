@@ -5,7 +5,7 @@ Vite + React 19 + TypeScript single-page app for the SFS SmartFeed platform
 
 It talks to the backend purely over HTTP (JWT Bearer tokens in `localStorage`) and
 has no backend coupling. It is deployed as part of the
-[`OA-Cloud-Deploy`](../OA-Cloud-Deploy) docker-compose stack — the preferred way to run the full platform. See its [`INSTALLATION.md`](../OA-Cloud-Deploy/INSTALLATION.md) for complete end-to-end setup (including Azure IoT Hub).
+[`OA-Cloud-Deploy`](https://github.com/inokron-doo/OA-Cloud-Deploy) docker-compose stack — the preferred way to run the full platform. See its [`INSTALLATION.md`](https://github.com/inokron-doo/OA-Cloud-Deploy/blob/main/INSTALLATION.md) for complete end-to-end setup (including Azure IoT Hub).
 
 ## Configuration
 
