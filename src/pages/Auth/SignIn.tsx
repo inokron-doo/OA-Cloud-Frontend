@@ -5,7 +5,6 @@ import toast from "react-hot-toast";
 import type { SignInData } from "../../interface/auth/auth";
 import { useNavigate } from "react-router-dom";
 import { IoEye, IoEyeOff } from "react-icons/io5";
-import auth_img from "../../assets/auth_img.png"
 
 import { loginUser } from "../../api/auth";
 
@@ -131,9 +130,20 @@ const SignIn = () => {
             </div>
           </div>
         </div>
-        {/* Right Panel Image */}
-        <div className="w-full h-full md:w-[50%] hidden md:flex">
-          <img src={auth_img} alt="Img" loading="lazy" className="w-full h-full object-cover" />
+        {/* Right panel: plain colour, no image */}
+        <div className="w-full md:w-[50%] hidden md:flex md:p-7 lg:p-10 md:pl-0 lg:pl-0">
+          <div className="w-full h-full rounded-[48px] bg-gradient-to-br from-[#00A63E] to-[#006B28] p-12 flex flex-col justify-between text-white">
+            <div />
+            <div className="max-w-md">
+              <h1 className="text-5xl font-semibold tracking-tight">SFS SmartFeed</h1>
+              <p className="mt-4 text-lg text-white/85">
+                Feed level and barn climate monitoring, with alerts and feed-out forecasts.
+              </p>
+            </div>
+            <p className="text-xs text-white/70">
+              Developed by Inokron d.o.o. under the OpenAgri project (SIP13). Funded by the European Union.
+            </p>
+          </div>
         </div>
       </div>
     </div>
