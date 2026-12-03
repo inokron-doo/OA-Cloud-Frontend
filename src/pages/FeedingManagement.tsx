@@ -49,12 +49,13 @@ function FeedingManagement() {
         const data = await getLocationByBarn(barnId);
         setSchedLocations(data.feeding_locations || []);
 
+        // Keep the chosen location if it is still listed; otherwise show the first one.
         setSchedLocationId(prev => {
-          if (prev && !data.feeding_locations?.find((loc: any) => loc.feeding_location_id === prev)) {
-            localStorage.removeItem("sched_location_id");
-            return null;
+          if (prev && data.feeding_locations?.find((loc: any) => loc.feeding_location_id === prev)) {
+            return prev;
           }
-          return prev;
+          if (prev) localStorage.removeItem("sched_location_id");
+          return data.feeding_locations?.[0]?.feeding_location_id ?? null;
         });
       } catch (error) { setSchedLocations([]); }
       finally { setIsLoadingSchedLocs(false); }

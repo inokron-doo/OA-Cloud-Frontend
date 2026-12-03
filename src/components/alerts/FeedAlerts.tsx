@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from "react-i18next";
-import { allFeedAlerts, deleteFeedAlerts } from '../../api/alert';
+import { allFeedAlerts, deleteFeedAlerts, dismissFeedAlert } from '../../api/alert';
 import type { Alert } from '../../interface/alerts';
-import { CalendarClock, AlertTriangle, AlertCircle, Info, Clock, Thermometer, Trash2, HeartPulse, ClipboardX, TrendingDown, CalendarX, CloudSun } from 'lucide-react';
+import { CalendarClock, AlertTriangle, AlertCircle, Info, Clock, Thermometer, Trash2, HeartPulse, ClipboardX, TrendingDown, CalendarX, CloudSun, X } from 'lucide-react';
 import OneTimeActivity from '../OneTimeActivity';
 import DeleteModal from '../DeleteModal';
 import { toast } from 'react-hot-toast';
@@ -131,29 +131,49 @@ const FeedAlerts: React.FC<FeedAlertsProps> = ({ onCountUpdate, barnId }) => {
         }
     };
 
+    const handleDismissAlert = async (alertId: string) => {
+        try {
+            await dismissFeedAlert(alertId);
+            setAlerts(prev => prev.filter(a => a.alert_id !== alertId));
+        } catch (error) {
+            console.error("Error clearing alert:", error);
+            toast.error(t('dashboardPage.clear_fail', 'Could not clear the alert'));
+        }
+    };
+
     const renderCard = (alert: Alert, isPredicted: boolean) => (
         <div
             key={alert.alert_id}
             className={`p-4 rounded-xl border relative transition-all hover:shadow-md ${getSeverityStyles(alert.severity)} ${isPredicted ? 'border-dashed' : ''}`}
         >
-            {!isPredicted && (
+            <div className="absolute top-4 right-3 flex items-center gap-2">
+                {!isPredicted && (
+                    <button
+                        onClick={() => {
+                            setSelectedAlert(alert);
+                            setIsModalOpen(true);
+                        }}
+                        className="text-gray-400 cursor-pointer hover:text-gray-600"
+                        title={t('dashboardPage.schedule_action')}
+                    >
+                        <CalendarClock size={18} />
+                    </button>
+                )}
                 <button
-                    onClick={() => {
-                        setSelectedAlert(alert);
-                        setIsModalOpen(true);
-                    }}
-                    className="absolute top-4 right-3 text-gray-400 cursor-pointer hover:text-gray-600"
-                    title={t('dashboardPage.schedule_action')}
+                    onClick={() => handleDismissAlert(alert.alert_id)}
+                    className="text-gray-400 cursor-pointer hover:text-gray-600"
+                    title={t('dashboardPage.clear_alert', 'Clear this alert')}
+                    aria-label={t('dashboardPage.clear_alert', 'Clear this alert')}
                 >
-                    <CalendarClock size={18} />
+                    <X size={18} />
                 </button>
-            )}
+            </div>
 
             <div className="flex items-center gap-4">
                 <div className="p-2 rounded-lg bg-white/40">
                     {getAlertIcon(alert.alert_type, alert.severity)}
                 </div>
-                <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-6">
+                <div className={`flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isPredicted ? 'pr-6' : 'pr-14'}`}>
                     <div className="flex flex-col">
                         <span className="text-[10px] font-bold uppercase tracking-widest opacity-60 flex items-center gap-1.5">
                             {t(`alertTypes.${alert.alert_type}`, alert.alert_type.replace(/_/g, ' '))}

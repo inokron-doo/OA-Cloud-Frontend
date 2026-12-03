@@ -16,6 +16,7 @@ import AnalysisStats from "../components/analysis/AnalysisStats";
 import type { StatCard } from "../components/analysis/AnalysisStats";
 import MetricToggles from "../components/analysis/MetricToggles";
 import ConsumptionChart from "../components/analysis/ConsumptionChart";
+import AnalysisSummary from "../components/analysis/AnalysisSummary";
 
 import { feedingHistory } from "../api/feed";
 import { getLocationByBarn } from "../api/barns";
@@ -156,6 +157,9 @@ function Analysis() {
     const barnId = selectedBarn?.barn_id || null;
 
     // --- Persisted view state ---
+    const [tab, setTab] = useState<"summary" | "data">(
+        localStorage.getItem("analysis_tab") === "data" ? "data" : "summary"
+    );
     const [locationId, setLocationId] = useState<string | null>(localStorage.getItem("selected_location_id"));
     const [rangeType, setRangeType] = useState<string>(localStorage.getItem("analysis_range_type") || "24");
     const [customStart, setCustomStart] = useState<string>("");
@@ -202,7 +206,13 @@ function Analysis() {
             try {
                 setIsLoadingLocs(true);
                 const locData = await getLocationByBarn(barnId);
-                setLocations(locData.feeding_locations || []);
+                const locs = locData.feeding_locations || [];
+                setLocations(locs);
+                // Keep the chosen location if it is still listed; otherwise show the first one.
+                setLocationId(prev =>
+                    prev && locs.some((l: any) => l.feeding_location_id === prev)
+                        ? prev
+                        : (locs[0]?.feeding_location_id ?? null));
             } catch {
                 setLocations([]);
             } finally {
@@ -449,12 +459,44 @@ function Analysis() {
     const compareDomain: [number | string, number | string] =
         compareMetricDef?.axis === "pct" ? [0, 100] : ["auto", "auto"];
 
+    const handleTab = (val: "summary" | "data") => {
+        setTab(val);
+        localStorage.setItem("analysis_tab", val);
+    };
+
     return (
         <div className="mt-5 space-y-6">
+            {/* Tabs: Summary (default) | Data & export */}
+            <div className="flex items-center justify-between flex-wrap gap-3">
+                <h1 className="text-[17px] font-semibold text-[#101828]">{t("anaylsis.heading")}</h1>
+                <div className="inline-flex rounded-xl border border-[#D1D5DC] bg-gray-50 p-0.5">
+                    {(["summary", "data"] as const).map((key) => (
+                        <button
+                            key={key}
+                            onClick={() => handleTab(key)}
+                            className={`px-4 py-1.5 text-[13px] font-medium rounded-[10px] transition-all ${
+                                tab === key ? "bg-white text-[#101828] shadow-sm" : "text-[#667085]"
+                            }`}
+                        >
+                            {t(key === "summary" ? "anaylsis.tab_summary" : "anaylsis.tab_data")}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {tab === "summary" ? (
+                <AnalysisSummary
+                    locationId={locationId}
+                    locations={locations}
+                    onLocationChange={handleLocationChange}
+                    barnId={barnId}
+                />
+            ) : (
+            <>
             {/* Filter Section */}
             <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-6">
                 <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                    <h1 className="text-[17px] font-semibold text-[#101828]">{t("anaylsis.heading")}</h1>
+                    <h2 className="text-[16px] font-semibold text-[#101828]">{t("anaylsis.tab_data")}</h2>
                     {/* Mode toggle */}
                     <div className="inline-flex rounded-xl border border-[#D1D5DC] bg-gray-50 p-0.5">
                         <button
@@ -765,6 +807,8 @@ function Analysis() {
                         emptyText={t("anaylsis.consumption_empty")}
                     />
                 </div>
+            )}
+            </>
             )}
         </div>
     );

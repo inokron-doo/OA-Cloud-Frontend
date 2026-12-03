@@ -222,13 +222,14 @@ const FeedingChart: React.FC = () => {
         const newLocations = data.feeding_locations || [];
         setLocations(newLocations);
 
-        // If current localLocationId is not in the new locations, clear it
+        // Keep the chosen location if it is still listed; otherwise show the first one
+        // (the list is sorted by name and excludes hidden locations).
         setLocalLocationId(prev => {
-          if (prev && !newLocations.find((loc: GetFeedingLocation) => loc.feeding_location_id === prev)) {
-            localStorage.removeItem("feed_chart_location_id");
-            return null;
+          if (prev && newLocations.find((loc: GetFeedingLocation) => loc.feeding_location_id === prev)) {
+            return prev;
           }
-          return prev;
+          if (prev) localStorage.removeItem("feed_chart_location_id");
+          return newLocations[0]?.feeding_location_id ?? null;
         });
       } catch (error) {
         console.error("Locations load error:", error);

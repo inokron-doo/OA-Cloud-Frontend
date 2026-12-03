@@ -78,6 +78,15 @@ export const feedingHistory = async (feeding_location_id: string, hours?: number
   return response.data;
 };
 
+// Daily summary of one feeding location for the Analysis page: empty-trough and heat-stress
+// hours per day, eating rhythm by hour of day.
+export const getFeedSummary = async (location_id: string, days = 30, end_date?: string) => {
+  const params: any = { location_id, days };
+  if (end_date) params.end_date = end_date;
+  const response = await api.get("/feed/summary", { params });
+  return response.data;
+};
+
 // Add Feeding Schedule
 export const addSchedule = async (data: FeedingSchedule) => {
   const response = await api.post("/schedules", data);
@@ -115,4 +124,4 @@ export const getFeedLevels = async () => {
 export const addOneTimeActivity = async (data: OneTimeActivity) => {
   const response = await api.post("/feed/one-time-activity", data);
   return response.data;
-};
+};

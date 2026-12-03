@@ -40,7 +40,7 @@ const AlertsSection = () => {
     const totalAlertsCount = notifications.length + feedAlertsCount;
 
     return (
-        <div className="w-full bg-white border-gray-200 border p-4 sm:p-5 mt-5 rounded-[14px]">
+        <div className="w-full bg-white border-gray-200 border p-4 sm:p-5 rounded-[14px]">
             {/* Header: title + count badge */}
             <div className="flex items-center justify-between gap-4 mb-4">
                 <h2 className="text-gray-900 text-base font-normal">{t('dashboardPage.alerts_heading', 'Alerts & Notifications')}</h2>

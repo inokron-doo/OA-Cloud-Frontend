@@ -21,7 +21,7 @@ function Dashboard() {
     return (
         <div className="mt-5">
             <div className="flex flex-col gap-5">
-                {/* Current climate conditions — at-a-glance context for the barn, on top */}
+                {/* Barn sensor's last reading, on top; its history + the weather forecast are in ClimateSection */}
                 <Suspense fallback={<div className="h-16 bg-gray-100 animate-pulse rounded-[14px]"></div>}>
                     <ClimateNow />
                 </Suspense>
@@ -32,6 +32,11 @@ function Dashboard() {
                         <FarmLocationCard />
                     </Suspense>
                 </div>
+
+                {/* Active alerts first: what needs action comes before the charts */}
+                <Suspense fallback={<div className="h-24 bg-gray-100 animate-pulse rounded-[14px]"></div>}>
+                    <AlertsSection />
+                </Suspense>
 
                 {/* Feed Level Chart */}
                 <div className="w-full bg-white border-gray-200 border p-4 sm:p-5 rounded-[14px]">
@@ -76,10 +81,6 @@ function Dashboard() {
                 </Suspense>
             </div> */}
 
-            {/* Alerts & Notifications Section */}
-            <Suspense fallback={<div className="h-64 bg-gray-100 animate-pulse rounded-[14px]"></div>}>
-                <AlertsSection />
-            </Suspense>
         </div>
     );
 }

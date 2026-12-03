@@ -32,7 +32,13 @@ export const deleteFeedAlerts = async (): Promise<void> => {
 // Resolve Feed Alert
 export const resolveFeedAlert = async (alert_id: string): Promise<void> => {
   await api.put(`/feed/alerts/${alert_id}/resolve`);
-};  
+};
+
+// Clear one alert from the dashboard. The backend snoozes the same alert for the
+// alert cooldown so it does not come straight back on the next check.
+export const dismissFeedAlert = async (alert_id: string): Promise<void> => {
+  await api.put(`/feed/alerts/${alert_id}/dismiss`);
+};
 
 
 // Get Global Thresholds
